@@ -49,10 +49,44 @@
 <label for="f-budget">Budget range<select id="f-budget" name="budget"><option value="">Choose one</option><option>Under $1,000</option><option>$1,000–$2,500</option><option>$2,500–$5,000</option><option>$5,000+</option><option>Day rate to discuss</option></select></label>
 </div>
 <label for="f-msg">Details<textarea id="f-msg" name="details" rows="5" placeholder="Call time, number of looks, travel, anything else"></textarea></label>
+<div hidden><input name="bk_leave_empty" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
 <button class="btn" type="submit">Send inquiry</button>
 <p class="form-status" id="f-status" role="status"></p>
 </form>
-<script>(function(){var f=document.getElementById('book');f.addEventListener('submit',function(e){e.preventDefault();var s=document.getElementById('f-status');if(!f.name.value||!f.email.value||!f.type.value){s.textContent='Please add your name, email and the type of job.';return}var v=function(n){return f[n].value.trim()||'-'};var body='Name: '+v('name')+'\nEmail: '+v('email')+'\nCompany: '+v('company')+'\nType of job: '+v('type')+'\nDate(s): '+v('date')+'\nCity: '+v('city')+'\nTalent: '+v('talent')+'\nBudget: '+v('budget')+'\n\n'+v('details');var sub='Booking inquiry: '+f.type.value+(f.date.value?' ('+f.date.value+')':'');location.href='mailto:booking@beatzkut.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);s.textContent='Your email app is opening with everything filled in. Press Send there to finish. If nothing opens, email booking@beatzkut.com.'})})();</script></div></section>
+<script>
+(function () {
+  var f = document.getElementById('book'), s = document.getElementById('f-status'), b = f.querySelector('button');
+  var names = ['name', 'email', 'company', 'type', 'date', 'city', 'talent', 'budget', 'details'];
+  function val(n) { return f[n].value.trim(); }
+  // If the form can't send, the visitor gets a link that opens the same details in their email app.
+  function backup() {
+    var v = function (n) { return val(n) || '-'; };
+    var body = 'Name: ' + v('name') + '\nEmail: ' + v('email') + '\nCompany: ' + v('company') + '\nType of job: ' + v('type') + '\nDate(s): ' + v('date') + '\nCity: ' + v('city') + '\nTalent: ' + v('talent') + '\nBudget: ' + v('budget') + '\n\n' + v('details');
+    var sub = 'Booking inquiry: ' + val('type') + (val('date') ? ' (' + val('date') + ')' : '');
+    var a = document.createElement('a');
+    a.href = 'mailto:booking@beatzkut.com?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(body);
+    a.textContent = 'Send it by email instead';
+    s.textContent = 'That did not go through. ';
+    s.appendChild(a);
+    s.appendChild(document.createTextNode(', or write to booking@beatzkut.com.'));
+  }
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (b.disabled) return;
+    if (!val('name') || !val('email') || !val('type')) { s.textContent = 'Please add your name, email and the type of job.'; return; }
+    if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(val('email'))) { s.textContent = 'Please check your email address.'; f.email.focus(); return; }
+    var data = { bk_leave_empty: f.bk_leave_empty.value };
+    names.forEach(function (n) { data[n] = val(n); });
+    b.disabled = true;
+    s.textContent = 'Sending...';
+    var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 30000);
+    fetch('https://os.beatzkut.com/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: stop.signal })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); f.reset(); s.textContent = 'Got it, your request was sent. Danny will reply to you by email.'; })
+      .catch(backup)
+      .then(function () { clearTimeout(timer); b.disabled = false; });
+  });
+})();
+</script></div></section>
 </main>
 <footer class="site-footer"><ul><li>Brooklyn, New York <a href="mailto:danny@beatzkut.com">danny@beatzkut.com</a> @beatzkut</li></ul></footer>
 <script>(function(){var m=document.querySelector('.masonry');if(!m)return;var items=[].slice.call(m.children),last=0;function lay(){var w=innerWidth,n=w<=820?2:w<=1100?4:5;if(n===last)return;last=n;m.classList.add('js');m.innerHTML='';var cols=[],h=[];for(var i=0;i<n;i++){var c=document.createElement('div');c.className='col';m.appendChild(c);cols.push(c);h.push(0)}items.forEach(function(it){var im=it.querySelector('img'),r=im.height/im.width+0.12,k=h.indexOf(Math.min.apply(null,h));cols[k].appendChild(it);h[k]+=r})}lay();addEventListener('resize',lay)})();</script>
