@@ -40,5 +40,6 @@
 <footer class="site-footer"><ul><li>Brooklyn, New York <a href="mailto:danny@beatzkut.com">danny@beatzkut.com</a> @beatzkut</li></ul></footer>
 <script>(function(){var m=document.querySelector('.masonry');if(!m)return;var items=[].slice.call(m.children),last=0;function lay(){var w=innerWidth,n=w<=820?2:w<=1100?4:5;if(n===last)return;last=n;m.classList.add('js');m.innerHTML='';var cols=[],h=[];for(var i=0;i<n;i++){var c=document.createElement('div');c.className='col';m.appendChild(c);cols.push(c);h.push(0)}items.forEach(function(it){var im=it.querySelector('img'),r=im.height/im.width+0.12,k=h.indexOf(Math.min.apply(null,h));cols[k].appendChild(it);h[k]+=r})}lay();addEventListener('resize',lay)})();</script>
 <script>document.querySelector('.menu-btn').addEventListener('click',function(){var n=document.getElementById('nav'),o=n.classList.toggle('open');this.setAttribute('aria-expanded',o);this.setAttribute('aria-label',o?'Close menu':'Open menu')});</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d14f7e7750644ee9be81e4a4c3e7572c"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
